@@ -50,7 +50,7 @@ Steps :
 '''
 
 
-def get_least_swu_file_uri(swu_file_list: list[str]) -> str:
+def get_latest_swu_file_uri(swu_file_list: list[str]) -> str:
     swu_file_name_list = []
     for swu_file in swu_file_list:
         tmp = swu_file.split("/")

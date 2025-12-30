@@ -1,5 +1,5 @@
 import sys
-
+import getpass
 from global_def import *
 import os
 import platform
@@ -9,7 +9,7 @@ import usbfilewatcher
 class UsbUpdateWorker:
 
     def __init__(self, **kwargs):
-        user_name = os.getlogin()
+        user_name = getpass.getuser()
         log.debug("user_name : %s", user_name)
         path = "/media/" + user_name
         self.watch_paths = [path]  # ["/media/venom"]
