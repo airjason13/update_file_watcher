@@ -2,6 +2,7 @@ from easyfilewatcher.EasyFileWatcher import EasyFileWatcher
 from global_def import *
 import os
 import utils.file_utils
+import threading
 
 class UpdateFileWatcher:
     def __init__(self, paths, cb, **kwargs):
@@ -10,6 +11,7 @@ class UpdateFileWatcher:
         self.watch_count = 0
         self.callback = cb
         self.swu_file_list = []
+        self.lock = threading.Lock()
         for path in self.watch_paths:
             self.filewatcher.add_directory_to_watch(directory_path=path,
                                                     directory_watcher_id=path, callback=self.file_notification,
@@ -17,11 +19,12 @@ class UpdateFileWatcher:
 
     def file_notification(self, msg: str):
         log.debug(msg)
-        self.swu_file_list.clear()
-        self.get_swu_file_list(msg)
-        if len(self.swu_file_list) > 0:
-            least_swu_file_uri = utils.file_utils.get_least_swu_file_uri(self.swu_file_list)
-            self.callback(least_swu_file_uri)
+        with self.lock:
+            self.swu_file_list.clear()
+            self.get_swu_file_list(msg)
+            if len(self.swu_file_list) > 0:
+                latest_swu_file_uri = utils.file_utils.get_latest_swu_file_uri(self.swu_file_list)
+                self.callback(latest_swu_file_uri)
 
     def get_swu_file_list(self, path):
         for root, dirs, files in os.walk(path, topdown=False):
